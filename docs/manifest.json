@@ -1,0 +1,10 @@
+{
+  "name": "AI 晨间速刷",
+  "short_name": "AI速刷",
+  "description": "像刷抖音一样，2分钟刷完每天全球AI最新技术变动",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#09090f",
+  "theme_color": "#09090f",
+  "orientation": "portrait"
+}

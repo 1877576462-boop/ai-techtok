@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#09090f" />
+  <link rel="manifest" href="manifest.json" />
+  <title>AI 晨间速刷 · TechTok</title>
+  <style>
+    :root {
+      --bg: #08080e;
+      --surface: rgba(255, 255, 255, 0.06);
+      --surface-strong: rgba(255, 255, 255, 0.11);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: rgba(226, 232, 240, 0.72);
+      --accent: #a78bfa;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    /* Desktop phone frame centering while staying 100% fullscreen on mobile */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg);
+      overflow: hidden;
+      box-shadow: 0 0 80px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Top HUD */
+    .top-hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      padding: calc(12px + var(--safe-top)) 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(8, 8, 14, 0.85) 0%, rgba(8, 8, 14, 0) 100%);
+    }
+
+    .progress-track {
+      display: flex;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .progress-seg {
+      flex: 1;
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+      transition: background 0.25s ease;
+    }
+
+    .progress-seg.active {
+      background: #ffffff;
+    }
+
+    .progress-seg.done {
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: auto;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .hud-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .hud-btn {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .hud-btn:active {
+      transform: scale(0.94);
+    }
+
+    .hud-btn.active-mode {
+      background: rgba(167, 139, 250, 0.35);
+      border-color: rgba(167, 139, 250, 0.7);
+    }
+
+    /* Vertical Snap Feed (Douyin style) */
+    .feed {
+      height: 100dvh;
+      width: 100%;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .feed::-webkit-scrollbar {
+      display: none;
+    }
+
+    .slide {
+      position: relative;
+      height: 100dvh;
+      width: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: calc(68px + var(--safe-top)) 18px calc(28px + var(--safe-bottom));
+      overflow: hidden;
+    }
+
+    /* Ambient card glows */
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .theme-cover::before {
+      background: radial-gradient(circle at 20% 20%, rgba(124, 58, 237, 0.42), transparent 55%),
+                  radial-gradient(circle at 85% 80%, rgba(37, 99, 235, 0.35), transparent 55%),
+                  linear-gradient(180deg, #090913 0%, #0d0b1e 100%);
+    }
+    .theme-violet::before {
+      background: radial-gradient(circle at 80% 15%, rgba(139, 92, 246, 0.35), transparent 52%),
+                  radial-gradient(circle at 15% 85%, rgba(236, 72, 153, 0.18), transparent 50%),
+                  #09090f;
+    }
+    .theme-cyan::before {
+      background: radial-gradient(circle at 15% 18%, rgba(6, 182, 212, 0.32), transparent 52%),
+                  radial-gradient(circle at 85% 82%, rgba(59, 130, 246, 0.22), transparent 50%),
+                  #070b12;
+    }
+    .theme-emerald::before {
+      background: radial-gradient(circle at 80% 18%, rgba(16, 185, 129, 0.3), transparent 52%),
+                  radial-gradient(circle at 15% 85%, rgba(20, 184, 166, 0.18), transparent 50%),
+                  #070e0d;
+    }
+    .theme-amber::before {
+      background: radial-gradient(circle at 20% 18%, rgba(245, 158, 11, 0.3), transparent 52%),
+                  radial-gradient(circle at 85% 82%, rgba(239, 68, 68, 0.18), transparent 50%),
+                  #110c07;
+    }
+    .theme-rose::before {
+      background: radial-gradient(circle at 80% 15%, rgba(244, 63, 94, 0.32), transparent 52%),
+                  radial-gradient(circle at 18% 85%, rgba(168, 85, 247, 0.2), transparent 50%),
+                  #11080c;
+    }
+    .theme-indigo::before {
+      background: radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.34), transparent 52%),
+                  radial-gradient(circle at 80% 80%, rgba(14, 165, 233, 0.2), transparent 50%),
+                  #080914;
+    }
+
+    .slide-inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      justify-content: center;
+    }
+
+    /* Cover Slide */
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(167, 139, 250, 0.18);
+      border: 1px solid rgba(167, 139, 250, 0.4);
+      color: #ddd6fe;
+      margin-bottom: 18px;
+    }
+
+    .cover-title {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.5px;
+      margin-bottom: 18px;
+      background: linear-gradient(135deg, #ffffff 30%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .cover-vibe {
+      font-size: 17px;
+      line-height: 1.6;
+      color: rgba(241, 245, 249, 0.88);
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 24px;
+    }
+
+    .cover-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .meta-chip {
+      font-size: 13px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 7px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .swipe-hint {
+      position: absolute;
+      bottom: calc(24px + var(--safe-bottom));
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 13px;
+      cursor: pointer;
+      animation: bounceUp 1.8s infinite;
+    }
+
+    @keyframes bounceUp {
+      0%, 100% { transform: translateY(0); opacity: 0.65; }
+      50% { transform: translateY(-7px); opacity: 1; }
+    }
+
+    /* News Card Layout */
+    .card-layout {
+      display: flex;
+      height: 100%;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-right: 4px;
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.13);
+      color: #fff;
+      letter-spacing: 0.3px;
+    }
+
+    .rating-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.14);
+      color: #fde047;
+      border: 1px solid rgba(250, 204, 21, 0.25);
+    }
+
+    .card-title {
+      font-size: 23px;
+      font-weight: 800;
+      line-height: 1.32;
+      color: #ffffff;
+      letter-spacing: -0.3px;
+    }
+
+    .info-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .info-block.analogy {
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.18), rgba(56, 189, 248, 0.1));
+      border-color: rgba(167, 139, 250, 0.36);
+    }
+
+    .block-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.65);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .info-block.analogy .block-label {
+      color: #ddd6fe;
+    }
+
+    .block-text {
+      font-size: 14.5px;
+      line-height: 1.58;
+      color: rgba(248, 250, 252, 0.94);
+    }
+
+    .source-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 2px;
+    }
+
+    .source-link {
+      color: #93c5fd;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* Douyin-style right floating action rail */
+    .action-rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      align-self: flex-end;
+      padding-bottom: 24px;
+      flex-shrink: 0;
+    }
+
+    .rail-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .rail-btn:active {
+      transform: scale(0.88);
+    }
+
+    .rail-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .rail-btn.liked .rail-icon {
+      background: rgba(244, 63, 94, 0.28);
+      border-color: rgba(244, 63, 94, 0.7);
+    }
+
+    .rail-btn.speaking .rail-icon {
+      background: rgba(56, 189, 248, 0.3);
+      border-color: rgba(56, 189, 248, 0.8);
+      animation: pulseGlow 1.2s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(56, 189, 248, 0); }
+    }
+
+    .rail-label {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    /* Outro Card */
+    .outro-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .try-box {
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.14), rgba(249, 115, 22, 0.1));
+      border: 1px solid rgba(250, 204, 21, 0.32);
+      border-radius: 16px;
+      padding: 15px;
+    }
+
+    .primary-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .secondary-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Modal (Archive / Favorites) */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background: rgba(4, 4, 10, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-height: 75dvh;
+      background: #131320;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 18px 18px calc(22px + var(--safe-bottom));
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .sheet-item {
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .sheet-item-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .sheet-item-sub {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      bottom: calc(36px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 13px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .loading-state {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    @media (max-height: 700px) {
+      .card-title { font-size: 20px; }
+      .block-text { font-size: 13.5px; line-height: 1.48; }
+      .info-block { padding: 10px 12px; }
+      .card-main { gap: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="top-hud">
+      <div class="progress-track" id="progressTrack"></div>
+      <div class="hud-row">
+        <div class="brand-pill" id="brandPill">⚡ AI 速刷</div>
+        <div class="hud-actions">
+          <button class="hud-btn" id="autoReadBtn" title="开启后划到哪条自动读哪条">🎧 连播</button>
+          <button class="hud-btn" id="favBtn">❤️ 收藏</button>
+          <button class="hud-btn" id="archiveBtn">📅 往期</button>
+        </div>
+      </div>
+    </div>
+
+    <main class="feed" id="feed">
+      <div class="loading-state">正在加载今日 AI 速刷…</div>
+    </main>
+
+    <div class="modal-backdrop" id="modalBackdrop">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title" id="modalTitle">列表</div>
+          <button class="modal-close" id="modalClose">×</button>
+        </div>
+        <div id="modalBody"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    const FAV_KEY = "ai_techtok_favs_v1";
+    let currentData = null;
+    let archiveList = [];
+    let activeSlideIndex = 0;
+    let autoReadEnabled = false;
+    let speakingCardId = null;
+
+    const feedEl = document.getElementById("feed");
+    const progressEl = document.getElementById("progressTrack");
+    const brandPill = document.getElementById("brandPill");
+    const toastEl = document.getElementById("toast");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+    const autoReadBtn = document.getElementById("autoReadBtn");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2000);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getFavs() {
+      try {
+        return JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveFavs(list) {
+      localStorage.setItem(FAV_KEY, JSON.stringify(list));
+    }
+
+    function isFav(url, title) {
+      return getFavs().some(f => (url && f.url === url) || f.title === title);
+    }
+
+    function toggleFav(card) {
+      const favs = getFavs();
+      const idx = favs.findIndex(f => (card.url && f.url === card.url) || f.title === card.title);
+      if (idx >= 0) {
+        favs.splice(idx, 1);
+        saveFavs(favs);
+        showToast("已取消收藏");
+        return false;
+      } else {
+        favs.unshift({
+          date: currentData?.date || "",
+          emoji: card.emoji,
+          tag: card.tag,
+          title: card.title,
+          analogy: card.analogy,
+          url: card.url
+        });
+        saveFavs(favs.slice(0, 100));
+        showToast("❤️ 已加入收藏夹");
+        return true;
+      }
+    }
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      speakingCardId = null;
+      document.querySelectorAll(".rail-btn.speaking").forEach(b => b.classList.remove("speaking"));
+    }
+
+    function speakCard(card, btnEl) {
+      if (!("speechSynthesis" in window)) {
+        showToast("当前浏览器暂不支持语音朗读");
+        return;
+      }
+      if (speakingCardId === card.id) {
+        stopSpeech();
+        return;
+      }
+      stopSpeech();
+      const text = `${card.tag}。${card.title}。发生了什么：${card.what_happened}。打个比方：${card.analogy}。跟你有什么关系：${card.so_what}`;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "zh-CN";
+      utter.rate = 1.12;
+      speakingCardId = card.id;
+      if (btnEl) btnEl.classList.add("speaking");
+      utter.onend = () => {
+        speakingCardId = null;
+        if (btnEl) btnEl.classList.remove("speaking");
+        if (autoReadEnabled) {
+          scrollToSlide(activeSlideIndex + 1);
+        }
+      };
+      utter.onerror = () => {
+        speakingCardId = null;
+        if (btnEl) btnEl.classList.remove("speaking");
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function scrollToSlide(idx) {
+      const slides = feedEl.querySelectorAll(".slide");
+      if (idx >= 0 && idx < slides.length) {
+        slides[idx].scrollIntoView({ behavior: "smooth" });
+      }
+    }
+
+    function updateProgress(idx) {
+      activeSlideIndex = idx;
+      const segs = progressEl.querySelectorAll(".progress-seg");
+      segs.forEach((s, i) => {
+        s.classList.toggle("active", i === idx);
+        s.classList.toggle("done", i < idx);
+      });
+      const totalCards = currentData?.cards?.length || 0;
+      if (idx === 0) {
+        brandPill.textContent = `☀️ ${currentData?.date || "AI 速刷"}`;
+      } else if (idx <= totalCards) {
+        brandPill.textContent = `⚡ ${idx} / ${totalCards}`;
+      } else {
+        brandPill.textContent = `🎉 今日刷完`;
+      }
+    }
+
+    function renderFeed(data) {
+      currentData = data;
+      stopSpeech();
+      const cards = data.cards || [];
+      const totalSlides = cards.length + 2;
+
+      progressEl.innerHTML = Array.from({ length: totalSlides }, () => `<div class="progress-seg"></div>`).join("");
+
+      const slidesHtml = [];
+
+      // Slide 0: Cover
+      slidesHtml.push(`
+        <section class="slide theme-cover" data-idx="0">
+          <div class="slide-inner">
+            <div class="cover-badge">☀️ AI 晨间速刷 · ${escapeHtml(data.date)}</div>
+            <h1 class="cover-title">2 分钟刷完<br/>今日全球 AI 动态</h1>
+            <div class="cover-vibe">${escapeHtml(data.daily_vibe)}</div>
+            <div class="cover-meta">
+              <div class="meta-chip">🔥 精选 ${cards.length} 条硬核进展</div>
+              <div class="meta-chip">⏱️ 约 ${Math.max(1, Math.round(cards.length * 0.25))} 分钟刷完</div>
+              <div class="meta-chip">🕐 ${escapeHtml(data.generated_at || "10:00")} 更新</div>
+            </div>
+            <div class="swipe-hint" onclick="scrollToSlide(1)">
+              <span>↑</span>
+              <span>上滑开始像抖音一样刷</span>
+            </div>
+          </div>
+        </section>
+      `);
+
+      // Slides 1..N: News Cards
+      cards.forEach((card, i) => {
+        const slideIdx = i + 1;
+        const stars = "⭐".repeat(card.stars || 4);
+        const liked = isFav(card.url, card.title);
+        const safeUrl = escapeHtml(card.url || "");
+        slidesHtml.push(`
+          <section class="slide theme-${escapeHtml(card.theme || "violet")}" data-idx="${slideIdx}" data-card-id="${card.id}">
+            <div class="slide-inner">
+              <div class="card-layout">
+                <div class="card-main">
+                  <div class="card-meta-row">
+                    <span class="tag-pill">${escapeHtml(card.emoji || "⚡")} ${escapeHtml(card.tag || "AI")}</span>
+                    <span class="rating-pill">${stars} ${escapeHtml(card.comment || "")}</span>
+                  </div>
+                  <h2 class="card-title">${escapeHtml(card.title)}</h2>
+                  <div class="info-block">
+                    <div class="block-label">🎬 发生了啥</div>
+                    <div class="block-text">${escapeHtml(card.what_happened)}</div>
+                  </div>
+                  <div class="info-block analogy">
+                    <div class="block-label">💡 打个比方（秒懂）</div>
+                    <div class="block-text">${escapeHtml(card.analogy)}</div>
+                  </div>
+                  <div class="info-block">
+                    <div class="block-label">🎯 跟我啥关系</div>
+                    <div class="block-text">${escapeHtml(card.so_what)}</div>
+                  </div>
+                  <div class="source-foot">
+                    <span>信源：${escapeHtml(card.source || "AI News")}</span>
+                    ${safeUrl ? `<a class="source-link" href="${safeUrl}" target="_blank" rel="noopener">查看原文 ↗</a>` : ""}
+                  </div>
+                </div>
+
+                <div class="action-rail">
+                  <button class="rail-btn ${liked ? "liked" : ""}" data-action="like" data-card-idx="${i}">
+                    <div class="rail-icon">${liked ? "❤️" : "🤍"}</div>
+                    <span class="rail-label">收藏</span>
+                  </button>
+                  <button class="rail-btn" data-action="speak" data-card-idx="${i}">
+                    <div class="rail-icon">🔊</div>
+                    <span class="rail-label">听这条</span>
+                  </button>
+                  <button class="rail-btn" data-action="copy" data-card-idx="${i}">
+                    <div class="rail-icon">📋</div>
+                    <span class="rail-label">复制</span>
+                  </button>
+                  ${safeUrl ? `
+                  <a class="rail-btn" href="${safeUrl}" target="_blank" rel="noopener" style="text-decoration:none;">
+                    <div class="rail-icon">🔗</div>
+                    <span class="rail-label">原文</span>
+                  </a>` : ""}
+                </div>
+              </div>
+            </div>
+          </section>
+        `);
+      });
+
+      // Last Slide: Outro
+      const tryToday = data.try_today || {};
+      const tryUrl = escapeHtml(tryToday.url || "");
+      slidesHtml.push(`
+        <section class="slide theme-cover" data-idx="${cards.length + 1}">
+          <div class="slide-inner">
+            <div class="outro-card">
+              <div style="font-size:36px;">🎉</div>
+              <div style="font-size:24px;font-weight:800;">今日 AI 资讯已刷完！</div>
+              <div style="font-size:14px;color:var(--muted);line-height:1.6;">
+                拒绝信息焦虑，你已经掌握过去 24 小时最核心的技术变动。明天早上 10:00 微信准时再见！
+              </div>
+              ${tryToday.name ? `
+              <div class="try-box">
+                <div style="font-size:12px;font-weight:700;color:#fde047;margin-bottom:6px;">⚡ 今日最值得花 3 分钟试一下</div>
+                <div style="font-size:17px;font-weight:800;margin-bottom:6px;">${escapeHtml(tryToday.name)}</div>
+                <div style="font-size:13.5px;color:rgba(255,255,255,0.88);line-height:1.55;margin-bottom:${tryUrl ? "12px" : "0"};">${escapeHtml(tryToday.tip || "")}</div>
+                ${tryUrl ? `<a class="primary-cta" href="${tryUrl}" target="_blank" rel="noopener">立即体验 ↗</a>` : ""}
+              </div>` : ""}
+              <button class="secondary-cta" onclick="scrollToSlide(0)">↑ 回到今天第一条</button>
+            </div>
+          </div>
+        </section>
+      `);
+
+      feedEl.innerHTML = slidesHtml.join("");
+      feedEl.scrollTop = 0;
+      updateProgress(0);
+      bindRailActions();
+      observeSlides();
+    }
+
+    function bindRailActions() {
+      feedEl.querySelectorAll("[data-action='like']").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const card = currentData.cards[Number(btn.dataset.cardIdx)];
+          const nowLiked = toggleFav(card);
+          btn.classList.toggle("liked", nowLiked);
+          btn.querySelector(".rail-icon").textContent = nowLiked ? "❤️" : "🤍";
+        });
+      });
+
+      feedEl.querySelectorAll("[data-action='speak']").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const card = currentData.cards[Number(btn.dataset.cardIdx)];
+          speakCard(card, btn);
+        });
+      });
+
+      feedEl.querySelectorAll("[data-action='copy']").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const card = currentData.cards[Number(btn.dataset.cardIdx)];
+          const txt = `${card.emoji} 【${card.tag}】${card.title}\n发生了啥：${card.what_happened}\n打个比方：${card.analogy}\n跟我啥关系：${card.so_what}${card.url ? "\n原文：" + card.url : ""}`;
+          try {
+            await navigator.clipboard.writeText(txt);
+            showToast("📋 已复制，可直接发给朋友");
+          } catch {
+            showToast("复制失败，请长按文字复制");
+          }
+        });
+      });
+    }
+
+    let slideObserver = null;
+    function observeSlides() {
+      if (slideObserver) slideObserver.disconnect();
+      slideObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
+            const idx = Number(entry.target.dataset.idx);
+            if (idx !== activeSlideIndex) {
+              stopSpeech();
+              updateProgress(idx);
+              if (autoReadEnabled && idx >= 1 && idx <= currentData.cards.length) {
+                const card = currentData.cards[idx - 1];
+                const btn = entry.target.querySelector("[data-action='speak']");
+                speakCard(card, btn);
+              }
+            }
+          }
+        });
+      }, { root: feedEl, threshold: [0.65] });
+
+      feedEl.querySelectorAll(".slide").forEach(s => slideObserver.observe(s));
+    }
+
+    async function loadDay(filename) {
+      try {
+        const res = await fetch(`data/${filename}?t=${Date.now()}`);
+        if (!res.ok) throw new Error("数据加载失败");
+        const data = await res.json();
+        renderFeed(data);
+      } catch (err) {
+        feedEl.innerHTML = `<div class="loading-state">暂无今日数据（${escapeHtml(err.message)}）</div>`;
+      }
+    }
+
+    async function loadArchive() {
+      try {
+        const res = await fetch(`data/archive.json?t=${Date.now()}`);
+        if (res.ok) archiveList = await res.json();
+      } catch {}
+    }
+
+    function openModal(title, htmlContent) {
+      modalTitle.textContent = title;
+      modalBody.innerHTML = htmlContent;
+      modalBackdrop.classList.add("open");
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+    }
+
+    document.getElementById("modalClose").addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", e => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    autoReadBtn.addEventListener("click", () => {
+      autoReadEnabled = !autoReadEnabled;
+      autoReadBtn.classList.toggle("active-mode", autoReadEnabled);
+      if (autoReadEnabled) {
+        showToast("🎧 已开启连播：划到哪条读哪条");
+        if (activeSlideIndex === 0) {
+          scrollToSlide(1);
+        } else if (activeSlideIndex <= (currentData?.cards?.length || 0)) {
+          const slide = feedEl.querySelector(`.slide[data-idx='${activeSlideIndex}']`);
+          const btn = slide?.querySelector("[data-action='speak']");
+          speakCard(currentData.cards[activeSlideIndex - 1], btn);
+        }
+      } else {
+        stopSpeech();
+        showToast("已关闭自动连播");
+      }
+    });
+
+    document.getElementById("favBtn").addEventListener("click", () => {
+      const favs = getFavs();
+      if (!favs.length) {
+        openModal("❤️ 我的收藏", `<div style="color:var(--muted);padding:20px 0;text-align:center;">还没有收藏任何简讯，刷到喜欢的点右边爱心即可～</div>`);
+        return;
+      }
+      const html = favs.map(f => `
+        <div class="sheet-item" onclick="${f.url ? `window.open('${escapeHtml(f.url)}','_blank')` : ""}">
+          <div class="sheet-item-title">${escapeHtml(f.emoji || "⚡")} ${escapeHtml(f.title)}</div>
+          <div class="sheet-item-sub">${escapeHtml(f.date)} · ${escapeHtml(f.analogy || "")}</div>
+        </div>
+      `).join("");
+      openModal(`❤️ 我的收藏 (${favs.length})`, html);
+    });
+
+    document.getElementById("archiveBtn").addEventListener("click", () => {
+      if (!archiveList.length) {
+        openModal("📅 往期速刷", `<div style="color:var(--muted);padding:20px 0;text-align:center;">今天是第一期，明天就会有往期记录啦！</div>`);
+        return;
+      }
+      const html = archiveList.map(a => `
+        <div class="sheet-item" data-date="${escapeHtml(a.date)}">
+          <div class="sheet-item-title">📅 ${escapeHtml(a.date)}（${a.count} 条）</div>
+          <div class="sheet-item-sub">${escapeHtml(a.daily_vibe)}</div>
+        </div>
+      `).join("");
+      openModal("📅 往期速刷", html);
+      modalBody.querySelectorAll("[data-date]").forEach(el => {
+        el.addEventListener("click", () => {
+          closeModal();
+          loadDay(`${el.dataset.date}.json`);
+          showToast(`已切换到 ${el.dataset.date}`);
+        });
+      });
+    });
+
+    // Keyboard shortcuts on desktop
+    window.addEventListener("keydown", e => {
+      if (e.key === "ArrowDown" || e.key === " ") {
+        e.preventDefault();
+        scrollToSlide(activeSlideIndex + 1);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        scrollToSlide(activeSlideIndex - 1);
+      }
+    });
+
+    (async () => {
+      await Promise.all([loadDay("latest.json"), loadArchive()]);
+    })();
+  </script>
+</body>
+</html>
