@@ -593,6 +593,12 @@ def push_wechat(doc: dict[str, Any]) -> None:
 def main() -> None:
     load_env(ROOT_DIR / ".env")
     args = set(sys.argv[1:])
+    now_bjt = datetime.now(BJT)
+    today_str = now_bjt.strftime("%Y-%m-%d")
+
+    if "--skip-if-today-done" in args and (DATA_DIR / f"{today_str}.json").exists():
+        print(f"[info] Briefing for {today_str} already generated. Skipping duplicate run.")
+        return
 
     if "--push-only" in args:
         latest_path = DATA_DIR / "latest.json"
@@ -601,9 +607,6 @@ def main() -> None:
         doc = json.loads(latest_path.read_text(encoding="utf-8"))
         push_wechat(doc)
         return
-
-    now_bjt = datetime.now(BJT)
-    today_str = now_bjt.strftime("%Y-%m-%d")
 
     raw_items = collect_raw_news()
     if not raw_items:

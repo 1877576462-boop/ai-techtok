@@ -2,8 +2,10 @@ name: Daily AI TechTok Briefing
 
 on:
   schedule:
-    # 每天北京时间 10:00（UTC 02:00）自动触发
-    - cron: "0 2 * * *"
+    # 避开整点拥堵：主触发 北京时间 09:47（UTC 01:47）
+    - cron: "47 1 * * *"
+    # 兜底补跑：北京时间 10:17（UTC 02:17），若今天已推送过会自动跳过
+    - cron: "17 2 * * *"
   workflow_dispatch:
 
 permissions:
@@ -21,7 +23,19 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Check if today already generated (scheduled runs only)
+        id: check
+        run: |
+          TODAY=$(TZ=Asia/Shanghai date +'%Y-%m-%d')
+          if [ "${{ github.event_name }}" = "schedule" ] && [ -f "docs/data/${TODAY}.json" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Already generated for ${TODAY}, skipping backup trigger."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Generate AI TechTok briefing
+        if: steps.check.outputs.skip != 'true'
         env:
           OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -30,14 +44,16 @@ jobs:
         run: python3 scripts/generate.py --no-push
 
       - name: Commit updated briefing data to GitHub Pages
+        if: steps.check.outputs.skip != 'true'
         run: |
           git config user.name "AI TechTok Bot"
           git config user.email "bot@users.noreply.github.com"
           git add docs/data/
-          git diff --staged --quiet || git commit -m "chore: daily AI briefing $(date -u +'%Y-%m-%d')"
+          git diff --staged --quiet || git commit -m "chore: daily AI briefing $(TZ=Asia/Shanghai date +'%Y-%m-%d')"
           git push
 
       - name: Wait for GitHub Pages deploy & push to WeChat
+        if: steps.check.outputs.skip != 'true'
         env:
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
           SERVERCHAN_KEY: ${{ secrets.SERVERCHAN_KEY }}
