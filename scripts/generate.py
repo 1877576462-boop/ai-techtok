@@ -47,12 +47,13 @@ AI_KEYWORDS = (
 
 RSS_FEEDS = [
     ("OpenAI News", "https://openai.com/news/rss.xml"),
+    ("Google AI Blog", "https://blog.google/technology/ai/rss/"),
     ("Hugging Face Blog", "https://huggingface.co/blog/feed.xml"),
+    ("The Decoder", "https://the-decoder.com/feed/"),
     ("TechCrunch AI", "https://techcrunch.com/category/artificial-intelligence/feed/"),
     ("The Verge AI", "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"),
     ("Simon Willison", "https://simonwillison.net/atom/everything/"),
     ("MIT Tech Review AI", "https://www.technologyreview.com/topic/artificial-intelligence/feed"),
-    ("VentureBeat AI", "https://venturebeat.com/category/ai/feed/"),
 ]
 
 SYSTEM_PROMPT = """你是一位顶级的 AI 科技简讯主编，专门帮忙碌的读者在 2 分钟内，像刷抖音短视频一样快速看懂过去 24 小时全球 AI 圈最值得关注的技术变动。
@@ -61,7 +62,7 @@ SYSTEM_PROMPT = """你是一位顶级的 AI 科技简讯主编，专门帮忙碌
 1. **绝对说人话**：严禁使用“赋能、重塑、里程碑、颠覆性、令人瞩目、开启新纪元、划时代”等空洞 AI 腔和公关废话。
 2. **15 秒一条**：每张卡片文字短小精悍、有网感、节奏快，手机一屏能轻松扫完。
 3. **生动形象**：遇到硬核技术词（如架构升级、推理优化、开源模型、Agent 协议等），必须在 `analogy` 字段里用**日常生活打比方**，让外行也能瞬间听懂它到底牛在哪。
-4. **严格去噪去重**：同一事件的多条报道合并为 1 条；过滤掉纯水文和无关新闻；按重磅程度从高到低，精选 **8 条**（如果今日高质量原料不足可 6~8 条）。
+4. **严格去噪与跨天去重**：同一事件的多条报道合并为 1 条；过滤掉纯水文和无关新闻；**绝对禁止重复推送“近3天已发黑名单”中已经报道过的同一事件或同一项目**（哪怕换了不同媒体或不同链接也不行，除非今天出现实质性重大新进展）；`try_today` 也严禁推荐近几天推荐过的同一项目；按重磅程度从高到低，精选 **8 条**全新内容（原料不足时 6~8 条）。
 5. **绝对真实**：只能基于我提供的原始资讯列表整理，绝不能编造不存在的新闻、数字或链接；每条的 `url` 必须原样使用原始资讯中的真实链接。
 6. **必须输出合法 JSON**：只输出纯 JSON 对象，不要包含任何 Markdown 代码块以外的解释文字。
 
@@ -150,12 +151,64 @@ def parse_pub_date(raw: str) -> datetime | None:
         return None
 
 
-def fetch_hacker_news(hours: int = 36) -> list[dict[str, Any]]:
+def normalize_url(url: str) -> str:
+    return (url or "").split("?")[0].split("#")[0].rstrip("/").lower()
+
+
+def load_recent_history(today_str: str, url_days: int = 7, topic_days: int = 3) -> tuple[set[str], list[str], set[str]]:
+    """Load URLs (last 7 days) and titles/try_today names (last 3 days) from previous briefings."""
+    seen_urls: set[str] = set()
+    recent_titles: list[str] = []
+    recent_try_names: set[str] = set()
+
+    if not DATA_DIR.exists():
+        return seen_urls, recent_titles, recent_try_names
+
+    today_dt = datetime.strptime(today_str, "%Y-%m-%d").date()
+    dated_files = sorted(DATA_DIR.glob("20??-??-??.json"), reverse=True)
+    for fp in dated_files:
+        day_str = fp.stem
+        if day_str >= today_str:
+            continue
+        try:
+            day_dt = datetime.strptime(day_str, "%Y-%m-%d").date()
+        except ValueError:
+            continue
+        delta = (today_dt - day_dt).days
+        if delta > url_days:
+            continue
+        try:
+            doc = json.loads(fp.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+
+        for c in doc.get("cards", []):
+            u = normalize_url(c.get("url", ""))
+            if u:
+                seen_urls.add(u)
+            if delta <= topic_days and c.get("title"):
+                recent_titles.append(f"[{day_str}] {c['title']} ({c.get('source', '')})")
+
+        try_item = doc.get("try_today") or {}
+        tu = normalize_url(try_item.get("url", ""))
+        if tu:
+            seen_urls.add(tu)
+        if try_item.get("name"):
+            recent_try_names.add(try_item["name"].strip())
+
+    print(
+        f"[info] Loaded history guard: {len(seen_urls)} seen URLs (last {url_days}d), "
+        f"{len(recent_titles)} recent topics (last {topic_days}d)."
+    )
+    return seen_urls, recent_titles, recent_try_names
+
+
+def fetch_hacker_news(hours: int = 28) -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
     since_ts = int((datetime.now(timezone.utc) - timedelta(hours=hours)).timestamp())
     url = (
         f"https://hn.algolia.com/api/v1/search?tags=story"
-        f"&numericFilters=created_at_i>{since_ts},points>35&hitsPerPage=60"
+        f"&numericFilters=created_at_i>{since_ts},points>25&hitsPerPage=80"
     )
     try:
         data = json.loads(http_get(url, timeout=12).decode("utf-8"))
@@ -175,7 +228,7 @@ def fetch_hacker_news(hours: int = 36) -> list[dict[str, Any]]:
             })
     except Exception as e:
         print(f"[warn] Hacker News fetch failed: {e}", file=sys.stderr)
-    return items[:12]
+    return items[:18]
 
 
 def fetch_hf_daily_papers() -> list[dict[str, Any]]:
@@ -188,7 +241,7 @@ def fetch_hf_daily_papers() -> list[dict[str, Any]]:
             key=lambda x: (x.get("paper", {}).get("upvotes") or x.get("upvotes") or 0),
             reverse=True,
         )
-        for entry in sorted_papers[:10]:
+        for entry in sorted_papers[:15]:
             paper = entry.get("paper", {})
             paper_id = paper.get("id") or ""
             title = clean_text(entry.get("title") or paper.get("title") or "", 180)
@@ -215,7 +268,7 @@ def fetch_github_hot_ai() -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
     since_date = (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%d")
     q = urllib.parse.quote(f"(ai OR llm OR agent OR mcp) created:>{since_date}")
-    url = f"https://api.github.com/search/repositories?q={q}&sort=stars&order=desc&per_page=10"
+    url = f"https://api.github.com/search/repositories?q={q}&sort=stars&order=desc&per_page=25"
     headers = {"Accept": "application/vnd.github+json"}
     gh_token = os.environ.get("GITHUB_TOKEN")
     if gh_token:
@@ -227,7 +280,7 @@ def fetch_github_hot_ai() -> list[dict[str, Any]]:
             desc = clean_text(repo.get("description") or "", 220)
             stars = repo.get("stargazers_count", 0)
             lang = repo.get("language") or "Code"
-            if not name or stars < 30:
+            if not name or stars < 25:
                 continue
             items.append({
                 "source": "GitHub Trending AI",
@@ -238,10 +291,10 @@ def fetch_github_hot_ai() -> list[dict[str, Any]]:
             })
     except Exception as e:
         print(f"[warn] GitHub hot repos fetch failed: {e}", file=sys.stderr)
-    return items[:8]
+    return items[:16]
 
 
-def fetch_rss_feed(source_name: str, url: str, max_age_hours: int = 72) -> list[dict[str, Any]]:
+def fetch_rss_feed(source_name: str, url: str, max_age_hours: int = 48) -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
     cutoff = datetime.now(timezone.utc) - timedelta(hours=max_age_hours)
     try:
@@ -253,7 +306,7 @@ def fetch_rss_feed(source_name: str, url: str, max_age_hours: int = 72) -> list[
             entries = root.findall(".//{http://www.w3.org/2005/Atom}entry")
             is_atom = True
 
-        for entry in entries[:12]:
+        for entry in entries[:15]:
             if is_atom:
                 ns = "{http://www.w3.org/2005/Atom}"
                 title = clean_text(entry.findtext(f"{ns}title") or "", 180)
@@ -285,16 +338,16 @@ def fetch_rss_feed(source_name: str, url: str, max_age_hours: int = 72) -> list[
                 "title": title,
                 "summary": summary,
                 "url": link,
-                "score": 65 if source_name in ("OpenAI News", "Hugging Face Blog") else 50,
+                "score": 65 if source_name in ("OpenAI News", "Google AI Blog", "Hugging Face Blog") else 52,
             })
-            if len(items) >= 5:
+            if len(items) >= 7:
                 break
     except Exception as e:
         print(f"[warn] RSS '{source_name}' failed: {e}", file=sys.stderr)
     return items
 
 
-def collect_raw_news() -> list[dict[str, Any]]:
+def collect_raw_news(history_urls: set[str] | None = None) -> list[dict[str, Any]]:
     all_items: list[dict[str, Any]] = []
     all_items.extend(fetch_hacker_news())
     all_items.extend(fetch_hf_daily_papers())
@@ -302,21 +355,29 @@ def collect_raw_news() -> list[dict[str, Any]]:
     for name, url in RSS_FEEDS:
         all_items.extend(fetch_rss_feed(name, url))
 
-    # Deduplicate by normalized URL / title
-    seen_urls: set[str] = set()
+    # Deduplicate against both previous 7 days history and current batch
+    history_urls = history_urls or set()
+    seen_urls: set[str] = set(history_urls)
     seen_titles: set[str] = set()
     unique: list[dict[str, Any]] = []
+    skipped_hist = 0
     for item in sorted(all_items, key=lambda x: x.get("score", 0), reverse=True):
-        norm_url = item["url"].split("?")[0].rstrip("/").lower()
+        norm_url = normalize_url(item["url"])
         norm_title = re.sub(r"\W+", "", item["title"].lower())[:50]
+        if norm_url in history_urls:
+            skipped_hist += 1
+            continue
         if norm_url in seen_urls or norm_title in seen_titles:
             continue
         seen_urls.add(norm_url)
         seen_titles.add(norm_title)
         unique.append(item)
 
-    print(f"[info] Collected {len(unique)} unique raw AI items from all sources.")
-    return unique[:36]
+    print(
+        f"[info] Collected {len(unique)} fresh AI items "
+        f"(filtered out {skipped_hist} items already sent in past 7 days)."
+    )
+    return unique[:40]
 
 
 def extract_json_object(text: str) -> dict[str, Any]:
@@ -333,7 +394,12 @@ def extract_json_object(text: str) -> dict[str, Any]:
     return json.loads(text)
 
 
-def call_llm(raw_items: list[dict[str, Any]], today_str: str) -> dict[str, Any]:
+def call_llm(
+    raw_items: list[dict[str, Any]],
+    today_str: str,
+    recent_titles: list[str] | None = None,
+    recent_try_names: set[str] | None = None,
+) -> dict[str, Any]:
     base_url = os.environ["OPENAI_BASE_URL"].rstrip("/")
     api_key = os.environ["OPENAI_API_KEY"]
     model = os.environ.get("OPENAI_MODEL", "gpt-6.3-astra")
@@ -347,10 +413,24 @@ def call_llm(raw_items: list[dict[str, Any]], today_str: str) -> dict[str, Any]:
         )
     raw_block = "\n".join(lines)
 
+    blacklist_block = ""
+    if recent_titles:
+        bl_lines = "\n".join(f"- {t}" for t in recent_titles[:30])
+        try_note = (
+            f"\n近几天已推荐过的「今日最值得试」项目（严禁再推）：{', '.join(sorted(recent_try_names))}"
+            if recent_try_names
+            else ""
+        )
+        blacklist_block = (
+            f"\n\n## 🚫 近3天已发黑名单（严禁重复同一事件/同一项目，哪怕换了媒体也要跳过）\n"
+            f"{bl_lines}{try_note}\n"
+        )
+
     user_prompt = (
-        f"今天是 {today_str}（北京时间）。以下是刚抓取的全球 AI 圈最新一手原始资讯列表。\n"
-        f"请严格按要求筛选、去重，并改写成生动形象、15 秒能看懂的抖音速刷卡片 JSON：\n\n"
-        f"{raw_block}"
+        f"今天是 {today_str}（北京时间）。以下是刚抓取的全球 AI 圈最新一手原始资讯列表（已剔除近7天已发链接）。\n"
+        f"请严格避开下方黑名单中的已发事件，筛选全新进展，改写成生动形象、15 秒能看懂的抖音速刷卡片 JSON："
+        f"{blacklist_block}\n"
+        f"## 今天的全新候选原始资讯\n{raw_block}"
     )
 
     headers = {
@@ -629,11 +709,12 @@ def main() -> None:
         push_wechat(doc)
         return
 
-    raw_items = collect_raw_news()
+    history_urls, recent_titles, recent_try_names = load_recent_history(today_str)
+    raw_items = collect_raw_news(history_urls)
     if not raw_items:
-        raise RuntimeError("No AI news items fetched from any source.")
+        raise RuntimeError("No fresh AI news items fetched from any source.")
 
-    result = call_llm(raw_items, today_str)
+    result = call_llm(raw_items, today_str, recent_titles, recent_try_names)
     doc = save_outputs(result, now_bjt)
     if "--no-push" not in args:
         push_wechat(doc)
