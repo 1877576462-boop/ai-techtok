@@ -1,5 +1,6 @@
 .env
 logs/
+scripts/com.aitechtok.daily.plist
 __pycache__/
 *.pyc
 .DS_Store
