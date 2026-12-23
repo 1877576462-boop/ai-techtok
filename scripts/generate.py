@@ -476,13 +476,21 @@ def build_wechat_html(doc: dict[str, Any], site_url: str) -> str:
         emoji = html.escape(c.get("emoji", "⚡"))
         tag = html.escape(c.get("tag", "AI"))
         title = html.escape(c.get("title", ""))
+        what_happened = html.escape(c.get("what_happened", ""))
         analogy = html.escape(c.get("analogy", ""))
+        so_what = html.escape(c.get("so_what", ""))
         comment = html.escape(c.get("comment", ""))
+        source = html.escape(c.get("source", ""))
+        c_url = html.escape(c.get("url", ""))
+        src_html = f'<a href="{c_url}" style="color:#2563eb; text-decoration:none; font-weight:600;">查看原文 ↗</a>' if c_url else ""
         items_html.append(f"""
-        <div style="padding:12px 14px; margin-bottom:10px; background:#f8fafc; border-radius:12px; border-left:4px solid #7c3aed;">
-          <div style="font-size:12px; color:#64748b; margin-bottom:4px;">{emoji} <b>【{tag}】</b> · {stars} {comment}</div>
-          <div style="font-size:15px; font-weight:700; color:#0f172a; margin-bottom:6px;">{title}</div>
-          <div style="font-size:13px; color:#334155; line-height:1.55;">💡 {analogy}</div>
+        <div style="padding:14px 15px; margin-bottom:12px; background:#f8fafc; border-radius:14px; border-left:4px solid #7c3aed;">
+          <div style="font-size:12px; color:#64748b; margin-bottom:5px;">{emoji} <b>【{tag}】</b> · {stars} {comment}</div>
+          <div style="font-size:16px; font-weight:700; color:#0f172a; margin-bottom:8px; line-height:1.38;">{title}</div>
+          <div style="font-size:13.5px; color:#1e293b; line-height:1.6; margin-bottom:6px;">🎬 <b>发生了啥：</b>{what_happened}</div>
+          <div style="font-size:13.5px; color:#4c1d95; background:#f3e8ff; padding:8px 10px; border-radius:8px; line-height:1.58; margin-bottom:6px;">💡 <b>打个比方：</b>{analogy}</div>
+          <div style="font-size:13.5px; color:#334155; line-height:1.6; margin-bottom:6px;">🎯 <b>跟我啥关系：</b>{so_what}</div>
+          <div style="font-size:12px; color:#64748b; display:flex; justify-content:space-between;"><span>信源：{source}</span> {src_html}</div>
         </div>
         """)
 
@@ -590,15 +598,28 @@ def push_wechat(doc: dict[str, Any]) -> None:
         print("[info] No WeChat push token configured (PUSHPLUS_TOKEN / SERVERCHAN_KEY). Skipping push.")
 
 
+def is_today_done_remotely(today_str: str) -> bool:
+    site_url = os.environ.get("SITE_URL", "").strip().rstrip("/")
+    if not site_url:
+        return False
+    try:
+        raw = http_get(f"{site_url}/data/latest.json?t={int(time.time())}", timeout=10)
+        data = json.loads(raw.decode("utf-8"))
+        return data.get("date") == today_str
+    except Exception:
+        return False
+
+
 def main() -> None:
     load_env(ROOT_DIR / ".env")
     args = set(sys.argv[1:])
     now_bjt = datetime.now(BJT)
     today_str = now_bjt.strftime("%Y-%m-%d")
 
-    if "--skip-if-today-done" in args and (DATA_DIR / f"{today_str}.json").exists():
-        print(f"[info] Briefing for {today_str} already generated. Skipping duplicate run.")
-        return
+    if "--skip-if-today-done" in args:
+        if (DATA_DIR / f"{today_str}.json").exists() or is_today_done_remotely(today_str):
+            print(f"[info] Briefing for {today_str} already generated. Skipping duplicate run.")
+            return
 
     if "--push-only" in args:
         latest_path = DATA_DIR / "latest.json"
