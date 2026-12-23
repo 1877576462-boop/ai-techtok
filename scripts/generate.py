@@ -151,56 +151,194 @@ def parse_pub_date(raw: str) -> datetime | None:
         return None
 
 
+SENT_HISTORY_PATH = DATA_DIR / "sent_history.json"
+
+STOP_TOKENS = {
+    "the", "and", "for", "with", "from", "that", "this", "into", "over", "more",
+    "your", "about", "using", "based", "model", "models", "agent", "agents",
+    "open", "source", "opensource", "paper", "study", "research", "system",
+    "framework", "tool", "tools", "code", "data", "large", "language", "neural",
+    "learning", "training", "benchmark", "benchmarks", "evaluation", "release",
+    "introducing", "announcing", "blog", "news", "index", "posts", "post",
+    "github", "huggingface", "papers", "openai", "google", "anthropic", "meta",
+    "deepseek", "claude", "gemini", "mistral", "llama", "qwen", "show", "ask",
+    "real", "time", "fast", "faster", "better", "local", "build", "make",
+}
+
+
 def normalize_url(url: str) -> str:
     return (url or "").split("?")[0].split("#")[0].rstrip("/").lower()
 
 
-def load_recent_history(today_str: str, url_days: int = 7, topic_days: int = 3) -> tuple[set[str], list[str], set[str]]:
-    """Load URLs (last 7 days) and titles/try_today names (last 3 days) from previous briefings."""
+def extract_paper_ids(text: str) -> set[str]:
+    return set(re.findall(r"\b\d{4}\.\d{4,5}\b", text or ""))
+
+
+def extract_github_repos(text: str) -> set[str]:
+    return {m.lower() for m in re.findall(r"github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)", text or "")}
+
+
+def extract_entity_tokens(text: str) -> set[str]:
+    # Capture distinctive project/model names & rare English tokens (e.g. intellect-4, dflash2, anydive, llscenes)
+    raw_tokens = re.findall(r"[a-zA-Z][a-zA-Z0-9_-]{3,}", (text or "").lower())
+    out: set[str] = set()
+    for t in raw_tokens:
+        t = t.strip("-_")
+        if len(t) < 4 or t in STOP_TOKENS:
+            continue
+        out.add(t)
+    return out
+
+
+def extract_url_slug_tokens(url: str) -> set[str]:
+    path = urllib.parse.urlparse(url or "").path.lower()
+    return extract_entity_tokens(path.replace("/", " "))
+
+
+def record_sent_history(doc: dict[str, Any]) -> None:
+    """Append actually-pushed items to docs/data/sent_history.json (keeps latest 14 days)."""
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    history: list[dict[str, str]] = []
+    if SENT_HISTORY_PATH.exists():
+        try:
+            history = json.loads(SENT_HISTORY_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            history = []
+
+    seen = {normalize_url(h.get("url", "")) for h in history if h.get("url")}
+    date_str = doc.get("date") or datetime.now(BJT).strftime("%Y-%m-%d")
+
+    entries = []
+    for c in doc.get("cards", []):
+        entries.append({"date": date_str, "title": c.get("title", ""), "url": c.get("url", "")})
+    try_item = doc.get("try_today") or {}
+    if try_item.get("url") or try_item.get("name"):
+        entries.append({"date": date_str, "title": try_item.get("name", ""), "url": try_item.get("url", "")})
+
+    added = 0
+    for e in entries:
+        nu = normalize_url(e["url"])
+        if nu and nu in seen:
+            continue
+        if nu:
+            seen.add(nu)
+        history.append(e)
+        added += 1
+
+    # Prune entries older than 14 days
+    cutoff_date = (datetime.now(BJT).date() - timedelta(days=14)).strftime("%Y-%m-%d")
+    history = [h for h in history if (h.get("date") or "9999-99-99") >= cutoff_date][-250:]
+    SENT_HISTORY_PATH.write_text(json.dumps(history, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"[info] Updated sent_history.json (+{added} new entries, total {len(history)}).")
+
+
+def load_recent_history(today_str: str, url_days: int = 14, topic_days: int = 7) -> dict[str, Any]:
+    """Load persistent sent ledger + dated files for 4-layer hard dedup & 7-day semantic blacklist."""
     seen_urls: set[str] = set()
+    seen_paper_ids: set[str] = set()
+    seen_repos: set[str] = set()
+    seen_item_tokens: list[tuple[str, set[str]]] = []
     recent_titles: list[str] = []
     recent_try_names: set[str] = set()
-
-    if not DATA_DIR.exists():
-        return seen_urls, recent_titles, recent_try_names
+    seen_title_keys: set[str] = set()
 
     today_dt = datetime.strptime(today_str, "%Y-%m-%d").date()
-    dated_files = sorted(DATA_DIR.glob("20??-??-??.json"), reverse=True)
-    for fp in dated_files:
-        day_str = fp.stem
-        if day_str >= today_str:
-            continue
+
+    def ingest(day_str: str, title: str, url: str, source: str = "", is_try: bool = False) -> None:
         try:
-            day_dt = datetime.strptime(day_str, "%Y-%m-%d").date()
+            delta = (today_dt - datetime.strptime(day_str, "%Y-%m-%d").date()).days
         except ValueError:
-            continue
-        delta = (today_dt - day_dt).days
+            delta = 0
         if delta > url_days:
-            continue
+            return
+        nu = normalize_url(url)
+        if nu:
+            seen_urls.add(nu)
+        combined = f"{title} {url}"
+        seen_paper_ids.update(extract_paper_ids(combined))
+        seen_repos.update(extract_github_repos(combined))
+        toks = extract_entity_tokens(title) | extract_url_slug_tokens(url)
+        if toks:
+            seen_item_tokens.append((title or url, toks))
+        if delta <= topic_days and title:
+            tkey = f"{day_str}:{title[:40]}"
+            if tkey not in seen_title_keys:
+                seen_title_keys.add(tkey)
+                src_part = f" ({source})" if source else ""
+                recent_titles.append(f"[{day_str}] {title}{src_part}")
+        if is_try and title:
+            recent_try_names.add(title.strip())
+
+    # 1. Persistent sent ledger (includes ALL pushes, even same-day earlier pushes!)
+    if SENT_HISTORY_PATH.exists():
         try:
-            doc = json.loads(fp.read_text(encoding="utf-8"))
+            for item in json.loads(SENT_HISTORY_PATH.read_text(encoding="utf-8")):
+                ingest(item.get("date", today_str), item.get("title", ""), item.get("url", ""))
         except Exception:
-            continue
+            pass
 
-        for c in doc.get("cards", []):
-            u = normalize_url(c.get("url", ""))
-            if u:
-                seen_urls.add(u)
-            if delta <= topic_days and c.get("title"):
-                recent_titles.append(f"[{day_str}] {c['title']} ({c.get('source', '')})")
-
-        try_item = doc.get("try_today") or {}
-        tu = normalize_url(try_item.get("url", ""))
-        if tu:
-            seen_urls.add(tu)
-        if try_item.get("name"):
-            recent_try_names.add(try_item["name"].strip())
+    # 2. Dated archive JSONs (extra safety net)
+    if DATA_DIR.exists():
+        for fp in sorted(DATA_DIR.glob("20??-??-??.json"), reverse=True):
+            day_str = fp.stem
+            try:
+                doc = json.loads(fp.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            for c in doc.get("cards", []):
+                ingest(day_str, c.get("title", ""), c.get("url", ""), c.get("source", ""))
+            try_item = doc.get("try_today") or {}
+            if try_item.get("name") or try_item.get("url"):
+                ingest(day_str, try_item.get("name", ""), try_item.get("url", ""), is_try=True)
 
     print(
-        f"[info] Loaded history guard: {len(seen_urls)} seen URLs (last {url_days}d), "
-        f"{len(recent_titles)} recent topics (last {topic_days}d)."
+        f"[info] Loaded history guard: {len(seen_urls)} URLs, {len(seen_paper_ids)} paper IDs, "
+        f"{len(seen_repos)} GitHub repos, {len(recent_titles)} recent topics (last {topic_days}d)."
     )
-    return seen_urls, recent_titles, recent_try_names
+    return {
+        "urls": seen_urls,
+        "paper_ids": seen_paper_ids,
+        "repos": seen_repos,
+        "item_tokens": seen_item_tokens,
+        "recent_titles": recent_titles,
+        "recent_try_names": recent_try_names,
+    }
+
+
+def is_historical_duplicate(item: dict[str, Any], history: dict[str, Any]) -> str | None:
+    """Return reason string if item matches previously sent content across 4 layers, else None."""
+    url = item.get("url", "")
+    title = item.get("title", "")
+    summary = item.get("summary", "")
+    nu = normalize_url(url)
+
+    # Layer 1: Exact URL
+    if nu and nu in history["urls"]:
+        return "exact_url"
+
+    # Layer 2: Same arXiv / HuggingFace paper ID across different sites
+    pids = extract_paper_ids(f"{url} {title} {summary}")
+    if pids & history["paper_ids"]:
+        return f"paper_id:{next(iter(pids & history['paper_ids']))}"
+
+    # Layer 3: Same GitHub owner/repo across GitHub, HN, blogs
+    repos = extract_github_repos(f"{url} {title} {summary}")
+    if repos & history["repos"]:
+        return f"github_repo:{next(iter(repos & history['repos']))}"
+
+    # Layer 4: Distinctive token / project-name overlap with any previously sent item
+    cand_tokens = extract_entity_tokens(title) | extract_url_slug_tokens(url)
+    if cand_tokens:
+        for hist_label, hist_toks in history["item_tokens"]:
+            overlap = cand_tokens & hist_toks
+            if len(overlap) >= 2:
+                return f"entity_overlap:{','.join(sorted(overlap)[:3])}"
+            # Single highly distinctive token (contains digit or hyphen or length >= 7, e.g. dflash2, anydive, intellect-4, llscenes)
+            for tok in overlap:
+                if any(ch.isdigit() for ch in tok) or "-" in tok or len(tok) >= 8:
+                    return f"distinct_entity:{tok}"
+
+    return None
 
 
 def fetch_hacker_news(hours: int = 28) -> list[dict[str, Any]]:
@@ -347,7 +485,7 @@ def fetch_rss_feed(source_name: str, url: str, max_age_hours: int = 48) -> list[
     return items
 
 
-def collect_raw_news(history_urls: set[str] | None = None) -> list[dict[str, Any]]:
+def collect_raw_news(history: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     all_items: list[dict[str, Any]] = []
     all_items.extend(fetch_hacker_news())
     all_items.extend(fetch_hf_daily_papers())
@@ -355,27 +493,39 @@ def collect_raw_news(history_urls: set[str] | None = None) -> list[dict[str, Any
     for name, url in RSS_FEEDS:
         all_items.extend(fetch_rss_feed(name, url))
 
-    # Deduplicate against both previous 7 days history and current batch
-    history_urls = history_urls or set()
-    seen_urls: set[str] = set(history_urls)
+    # Deduplicate against 4-layer history guard AND within current batch
+    seen_urls: set[str] = set()
     seen_titles: set[str] = set()
+    seen_pids: set[str] = set()
+    seen_repos: set[str] = set()
     unique: list[dict[str, Any]] = []
     skipped_hist = 0
     for item in sorted(all_items, key=lambda x: x.get("score", 0), reverse=True):
+        if history:
+            reason = is_historical_duplicate(item, history)
+            if reason:
+                skipped_hist += 1
+                continue
         norm_url = normalize_url(item["url"])
         norm_title = re.sub(r"\W+", "", item["title"].lower())[:50]
-        if norm_url in history_urls:
-            skipped_hist += 1
-            continue
-        if norm_url in seen_urls or norm_title in seen_titles:
+        pids = extract_paper_ids(f"{item['url']} {item['title']}")
+        repos = extract_github_repos(f"{item['url']} {item['title']}")
+        if (
+            norm_url in seen_urls
+            or norm_title in seen_titles
+            or (pids and (pids & seen_pids))
+            or (repos and (repos & seen_repos))
+        ):
             continue
         seen_urls.add(norm_url)
         seen_titles.add(norm_title)
+        seen_pids.update(pids)
+        seen_repos.update(repos)
         unique.append(item)
 
     print(
-        f"[info] Collected {len(unique)} fresh AI items "
-        f"(filtered out {skipped_hist} items already sent in past 7 days)."
+        f"[info] Collected {len(unique)} strictly fresh AI items "
+        f"(filtered out {skipped_hist} historical duplicates across URL/paper/repo/entity)."
     )
     return unique[:40]
 
@@ -676,6 +826,8 @@ def push_wechat(doc: dict[str, Any]) -> None:
 
     if not pushed:
         print("[info] No WeChat push token configured (PUSHPLUS_TOKEN / SERVERCHAN_KEY). Skipping push.")
+    else:
+        record_sent_history(doc)
 
 
 def is_today_done_remotely(today_str: str) -> bool:
@@ -709,15 +861,24 @@ def main() -> None:
         push_wechat(doc)
         return
 
-    history_urls, recent_titles, recent_try_names = load_recent_history(today_str)
-    raw_items = collect_raw_news(history_urls)
+    history = load_recent_history(today_str)
+    raw_items = collect_raw_news(history)
     if not raw_items:
         raise RuntimeError("No fresh AI news items fetched from any source.")
 
-    result = call_llm(raw_items, today_str, recent_titles, recent_try_names)
+    if "--dry-run" in args:
+        print(f"[dry-run] Top 10 fresh items passing 4-layer dedup:")
+        for i, it in enumerate(raw_items[:10], 1):
+            print(f"  {i}. [{it['source']}] {it['title']} -> {it['url']}")
+        return
+
+    result = call_llm(raw_items, today_str, history["recent_titles"], history["recent_try_names"])
     doc = save_outputs(result, now_bjt)
     if "--no-push" not in args:
         push_wechat(doc)
+    else:
+        # Also record into sent_history before git commit in CI/runner workflows
+        record_sent_history(doc)
 
 
 if __name__ == "__main__":
