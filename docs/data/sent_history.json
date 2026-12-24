@@ -208,5 +208,45 @@
     "date": "2026-12-24",
     "title": "html-canvas",
     "url": "https://github.com/tt-a1i/html-canvas"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "OpenAI发现：AI组队时会冒出意外行为",
+    "url": "https://openai.com/index/surprising-agent-behavior-in-eim1"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "微软研究员让编程智能体现场改自己的工具箱",
+    "url": "https://the-decoder.com/coding-agents-can-pause-their-own-work-to-rewrite-the-software-that-runs-them/"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "上海给小微企业发AI额度，每月最高5000元",
+    "url": "https://the-decoder.com/shanghai-launches-automatic-monthly-ai-token-subsidies-of-up-to-5000-yuan-for-microbusinesses/"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "一句话搭出能走的HD-2D地图，连镜头也能检查",
+    "url": "https://github.com/Return7-T/hd2d-world-builder"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "智能体蜂群怎么配合？新论文追问沟通和分工",
+    "url": "https://huggingface.co/papers/2612.31265"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "低清特征也能补回细节，视觉模型多一条放大路",
+    "url": "https://huggingface.co/papers/2612.36271"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "Cloudflare称AI攻击升温，安全求助电话激增",
+    "url": "https://techcrunch.com/2026/12/23/cloudflare-reports-3000-jump-in-cyberattack-response-calls-in-december-as-ai-hacking-takes-off/"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "Google开源八种音乐技能，让智能体也会看谱和控音频",
+    "url": "https://the-decoder.com/google-creative-lab-open-sources-eight-skills-that-teach-ai-agents-music-theory-and-browser-audio/"
   }
 ]
