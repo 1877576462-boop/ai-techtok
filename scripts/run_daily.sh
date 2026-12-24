@@ -5,7 +5,7 @@
 
 set -euo pipefail
 
-PROJECT_DIR="/Users/Admin/Documents/qq/ai-techtok"
+PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 LOG_DIR="$PROJECT_DIR/logs"
 mkdir -p "$LOG_DIR"
 LOG_FILE="$LOG_DIR/daily.log"
