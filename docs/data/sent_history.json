@@ -163,5 +163,50 @@
     "date": "2026-12-24",
     "title": "Agent沙箱怎么选？Firecracker和gVisor摆上擂台",
     "url": "https://e2b.dev/resources/firecracker-vs-gvisor-for-ai-agent-sandboxes"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "普通Rust挑战优化版CUDA，拼的不是显卡专属语法",
+    "url": "https://www.vectorware.com/blog/beating-cuda-with-ordinary-rust/"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "模型反复检查答案，或许能少一点自信过头",
+    "url": "https://huggingface.co/papers/2612.36998"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "芯片布局过了基础检查，还得再扛真实压力",
+    "url": "https://huggingface.co/papers/2612.35410"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "一个链接接上你控制的工具，协议还故意走GET",
+    "url": "https://github.com/thom-heinrich/piratecontextprotocol"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "开源机器人智能体训练，加入了反思式微调",
+    "url": "https://huggingface.co/papers/2612.31345"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "OpenAI展示可编辑AI动画，目标不止生成一段视频",
+    "url": "https://openai.com/index/animating-worlds"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "OpenAI说明训练何时该暂停，安全评估要先过关",
+    "url": "https://openai.com/index/openai-safety-cases-update"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "优化内核不只改代码，智能体也得反过来改优化器",
+    "url": "https://huggingface.co/papers/2612.33075"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "html-canvas",
+    "url": "https://github.com/tt-a1i/html-canvas"
   }
 ]
