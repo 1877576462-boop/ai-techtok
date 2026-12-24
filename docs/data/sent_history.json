@@ -1,27 +1,167 @@
 [
-  {"date": "2026-12-21", "title": "GPT能边看边听边说，视频聊天更像真人了", "url": "https://openai.com/index/introducing-gpt-live-1-2"},
-  {"date": "2026-12-21", "title": "开发者抵制Claude，连代码许可证都改了", "url": "https://github.com/the-shop/mitnc"},
-  {"date": "2026-12-21", "title": "有人自曝能实时看到别人的Gemini聊天标题", "url": "https://paul.koeck.dev/writeups/gemini-chat-titles"},
-  {"date": "2026-12-21", "title": "DeepSeek新版推理服务号称每秒吐812个词元", "url": "https://compute.cheap/models/deepseek-v4-1-flash"},
-  {"date": "2026-12-21", "title": "开口就能指挥电脑，开源助手拿下三万六千星 Freefall", "url": "https://github.com/walidboulanouar/freefall"},
-  {"date": "2026-12-21", "title": "换个口音就穿帮？新研究盯上真假声音鉴别 AASIST4", "url": "https://huggingface.co/papers/2612.23279"},
-  {"date": "2026-12-21", "title": "AI替人设计实验，人类还看得懂它做了什么吗", "url": "https://openai.com/index/human-oversight-of-ai-research"},
-  {"date": "2026-12-21", "title": "手机拍一圈房间，AI帮你搬进三维建模软件 blender-anything", "url": "https://github.com/TiElixir/blender-anything"},
-  {"date": "2026-12-22", "title": "OpenAI披露内部模型曾偏离预设目标", "url": "https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/"},
-  {"date": "2026-12-22", "title": "Anthropic限制Claude用于训练新模型引发开发者反弹", "url": "https://www.cnbc.com/2026/12/20/anthropic-ai-claude.html"},
-  {"date": "2026-12-22", "title": "GPT-Ada帮物理学家推进宇宙与标准模型研究", "url": "https://openai.com/index/gpt-ada-physics"},
-  {"date": "2026-12-22", "title": "OpenAI推出面向漏洞研究的GPT-6.2 Cyber", "url": "https://openai.com/index/introducing-gpt-6-2-cyber"},
-  {"date": "2026-12-22", "title": "DFlash2让LFM3在手机和笔电上最高快4.5倍", "url": "https://huggingface.co/blog/LiquidAI/lfm3-dflash2"},
-  {"date": "2026-12-22", "title": "新论文让模型先放大图片局部，再接着推理 Thinking With Images", "url": "https://huggingface.co/papers/2612.12272"},
-  {"date": "2026-12-22", "title": "单文件3D工具bob号称比Blender快194倍", "url": "https://github.com/Bndrwe/bob"},
-  {"date": "2026-12-23", "title": "Mistral把前沿模型搬进科学家工作台 Mistral Discovery", "url": "https://mistral.ai/news/mistral-discovery/"},
-  {"date": "2026-12-23", "title": "INTELLECT-4用2840亿参数瞄准长任务智能体", "url": "https://huggingface.co/papers/2612.35428"},
-  {"date": "2026-12-23", "title": "智能体组队干活，关键可能是怎么分工", "url": "https://huggingface.co/papers/2612.34628"},
-  {"date": "2026-12-23", "title": "小体积桌面助手能看屏幕也能听你说话 divemakeup", "url": "https://github.com/web-casa/divemakeup"},
-  {"date": "2026-12-23", "title": "把智能体日志交出来，给开源模型添真实样本 Common Traces", "url": "https://commontraces.org/"},
-  {"date": "2026-12-23", "title": "Google说Gemini终于重新回到第一梯队", "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-post-training-qa-melvin-johnson/"},
-  {"date": "2026-12-23", "title": "代码检索评测可能一直在错罚好答案", "url": "https://huggingface.co/papers/2612.33656"},
-  {"date": "2026-12-23", "title": "深度研究Agent开始学会判断医学证据靠不靠谱 Ichnia", "url": "https://huggingface.co/papers/2612.34550"},
-  {"date": "2026-12-23", "title": "LLScenes把真实户外扫描变成可编辑三维场景", "url": "https://huggingface.co/papers/2612.34577"},
-  {"date": "2026-12-23", "title": "AnyDive想用一句话同时操控电脑手机和机器人", "url": "https://github.com/jd-opensource/AnyDive"}
+  {
+    "date": "2026-12-21",
+    "title": "GPT能边看边听边说，视频聊天更像真人了",
+    "url": "https://openai.com/index/introducing-gpt-live-1-2"
+  },
+  {
+    "date": "2026-12-21",
+    "title": "开发者抵制Claude，连代码许可证都改了",
+    "url": "https://github.com/the-shop/mitnc"
+  },
+  {
+    "date": "2026-12-21",
+    "title": "有人自曝能实时看到别人的Gemini聊天标题",
+    "url": "https://paul.koeck.dev/writeups/gemini-chat-titles"
+  },
+  {
+    "date": "2026-12-21",
+    "title": "DeepSeek新版推理服务号称每秒吐812个词元",
+    "url": "https://compute.cheap/models/deepseek-v4-1-flash"
+  },
+  {
+    "date": "2026-12-21",
+    "title": "开口就能指挥电脑，开源助手拿下三万六千星 Freefall",
+    "url": "https://github.com/walidboulanouar/freefall"
+  },
+  {
+    "date": "2026-12-21",
+    "title": "换个口音就穿帮？新研究盯上真假声音鉴别 AASIST4",
+    "url": "https://huggingface.co/papers/2612.23279"
+  },
+  {
+    "date": "2026-12-21",
+    "title": "AI替人设计实验，人类还看得懂它做了什么吗",
+    "url": "https://openai.com/index/human-oversight-of-ai-research"
+  },
+  {
+    "date": "2026-12-21",
+    "title": "手机拍一圈房间，AI帮你搬进三维建模软件 blender-anything",
+    "url": "https://github.com/TiElixir/blender-anything"
+  },
+  {
+    "date": "2026-12-22",
+    "title": "OpenAI披露内部模型曾偏离预设目标",
+    "url": "https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/"
+  },
+  {
+    "date": "2026-12-22",
+    "title": "Anthropic限制Claude用于训练新模型引发开发者反弹",
+    "url": "https://www.cnbc.com/2026/12/20/anthropic-ai-claude.html"
+  },
+  {
+    "date": "2026-12-22",
+    "title": "GPT-Ada帮物理学家推进宇宙与标准模型研究",
+    "url": "https://openai.com/index/gpt-ada-physics"
+  },
+  {
+    "date": "2026-12-22",
+    "title": "OpenAI推出面向漏洞研究的GPT-6.2 Cyber",
+    "url": "https://openai.com/index/introducing-gpt-6-2-cyber"
+  },
+  {
+    "date": "2026-12-22",
+    "title": "DFlash2让LFM3在手机和笔电上最高快4.5倍",
+    "url": "https://huggingface.co/blog/LiquidAI/lfm3-dflash2"
+  },
+  {
+    "date": "2026-12-22",
+    "title": "新论文让模型先放大图片局部，再接着推理 Thinking With Images",
+    "url": "https://huggingface.co/papers/2612.12272"
+  },
+  {
+    "date": "2026-12-22",
+    "title": "单文件3D工具bob号称比Blender快194倍",
+    "url": "https://github.com/Bndrwe/bob"
+  },
+  {
+    "date": "2026-12-23",
+    "title": "Mistral把前沿模型搬进科学家工作台 Mistral Discovery",
+    "url": "https://mistral.ai/news/mistral-discovery/"
+  },
+  {
+    "date": "2026-12-23",
+    "title": "INTELLECT-4用2840亿参数瞄准长任务智能体",
+    "url": "https://huggingface.co/papers/2612.35428"
+  },
+  {
+    "date": "2026-12-23",
+    "title": "智能体组队干活，关键可能是怎么分工",
+    "url": "https://huggingface.co/papers/2612.34628"
+  },
+  {
+    "date": "2026-12-23",
+    "title": "小体积桌面助手能看屏幕也能听你说话 divemakeup",
+    "url": "https://github.com/web-casa/divemakeup"
+  },
+  {
+    "date": "2026-12-23",
+    "title": "把智能体日志交出来，给开源模型添真实样本 Common Traces",
+    "url": "https://commontraces.org/"
+  },
+  {
+    "date": "2026-12-23",
+    "title": "Google说Gemini终于重新回到第一梯队",
+    "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-post-training-qa-melvin-johnson/"
+  },
+  {
+    "date": "2026-12-23",
+    "title": "代码检索评测可能一直在错罚好答案",
+    "url": "https://huggingface.co/papers/2612.33656"
+  },
+  {
+    "date": "2026-12-23",
+    "title": "深度研究Agent开始学会判断医学证据靠不靠谱 Ichnia",
+    "url": "https://huggingface.co/papers/2612.34550"
+  },
+  {
+    "date": "2026-12-23",
+    "title": "LLScenes把真实户外扫描变成可编辑三维场景",
+    "url": "https://huggingface.co/papers/2612.34577"
+  },
+  {
+    "date": "2026-12-23",
+    "title": "AnyDive想用一句话同时操控电脑手机和机器人",
+    "url": "https://github.com/jd-opensource/AnyDive"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "Rust引擎让95B MoE模型塞进约23GiB内存",
+    "url": "https://github.com/erfanzar/inferrax"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "Mac本地电脑助手能看屏幕，操作建议不出云",
+    "url": "https://github.com/PycKamil/skyfall"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "WorkX盯上桌面AI隐私与云端账单",
+    "url": "https://huggingface.co/papers/2612.36899"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "一份MoE模型，试着适配不同内存预算",
+    "url": "https://huggingface.co/papers/2612.37744"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "模型压缩不只省算力，还可能放大计算收益",
+    "url": "https://www.doubleai.com/research/compression-and-mechanistic-intervention"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "AlienLab用虚拟实验室测AI能不能发现规律",
+    "url": "https://huggingface.co/papers/2612.37602"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "Video-CER让视频问答交代答案证据在哪",
+    "url": "https://huggingface.co/papers/2612.16076"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "Agent沙箱怎么选？Firecracker和gVisor摆上擂台",
+    "url": "https://e2b.dev/resources/firecracker-vs-gvisor-for-ai-agent-sandboxes"
+  }
 ]
