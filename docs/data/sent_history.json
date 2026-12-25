@@ -248,5 +248,45 @@
     "date": "2026-12-24",
     "title": "Google开源八种音乐技能，让智能体也会看谱和控音频",
     "url": "https://the-decoder.com/google-creative-lab-open-sources-eight-skills-that-teach-ai-agents-music-theory-and-browser-audio/"
+  },
+  {
+    "date": "2026-12-25",
+    "title": "黄仁勋放话：英伟达也要做顶尖大模型",
+    "url": "https://vectorwire.ai/article/jensen-huang-says-nvidia-will-now-be-a-frontier-ai-model-company-9abdda"
+  },
+  {
+    "date": "2026-12-25",
+    "title": "260亿参数推理模型塞进了4.8GB",
+    "url": "https://www.fermionresearch.com/research/neutrino-2/"
+  },
+  {
+    "date": "2026-12-25",
+    "title": "Codex被曝连用代码写原创音乐都拒绝",
+    "url": "https://github.com/openai/codex/issues/70477"
+  },
+  {
+    "date": "2026-12-25",
+    "title": "给AI十六小时，能照着网站做出全套吗",
+    "url": "https://huggingface.co/papers/2612.39766"
+  },
+  {
+    "date": "2026-12-25",
+    "title": "英伟达40亿参数小模型挑战350亿大块头",
+    "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF"
+  },
+  {
+    "date": "2026-12-25",
+    "title": "AI总忘事？研究员给它配了专职记录员",
+    "url": "https://huggingface.co/papers/2612.37536"
+  },
+  {
+    "date": "2026-12-25",
+    "title": "机器人学抓东西，终于要补上手感这门课",
+    "url": "https://huggingface.co/papers/2612.37032"
+  },
+  {
+    "date": "2026-12-25",
+    "title": "有人做了款字体，专门给AI套话画线",
+    "url": "https://github.com/context-dot-dev/slopsans"
   }
 ]
