@@ -288,5 +288,40 @@
     "date": "2026-12-25",
     "title": "有人做了款字体，专门给AI套话画线",
     "url": "https://github.com/context-dot-dev/slopsans"
+  },
+  {
+    "date": "2026-12-26",
+    "title": "新基准追问：智能体能不能改进自己的工作台？",
+    "url": "https://huggingface.co/papers/2612.41450"
+  },
+  {
+    "date": "2026-12-26",
+    "title": "3D游戏需求反复改，代码智能体得记住旧功能",
+    "url": "https://huggingface.co/papers/2612.41291"
+  },
+  {
+    "date": "2026-12-26",
+    "title": "混合模型的记忆留错了，回答就可能开始复读",
+    "url": "https://huggingface.co/papers/2612.32186"
+  },
+  {
+    "date": "2026-12-26",
+    "title": "稀疏视角拼成世界，还得保证走起来不断片",
+    "url": "https://huggingface.co/papers/2612.39578"
+  },
+  {
+    "date": "2026-12-26",
+    "title": "AI智能体不只看图听音，也瞄准雷达和生理信号",
+    "url": "https://huggingface.co/papers/2612.35524"
+  },
+  {
+    "date": "2026-12-26",
+    "title": "高帧率视频怎么喂给AI，研究瞄准更细的动作变化",
+    "url": "https://huggingface.co/papers/2612.38897"
+  },
+  {
+    "date": "2026-12-26",
+    "title": "yetone/alma",
+    "url": "https://github.com/yetone/alma"
   }
 ]
