@@ -323,5 +323,50 @@
     "date": "2026-12-26",
     "title": "yetone/alma",
     "url": "https://github.com/yetone/alma"
+  },
+  {
+    "date": "2026-12-27",
+    "title": "前沿AI下放到笔记本，开源模型追赶只差约11个月",
+    "url": "https://epoch.ai/data-insights/laptop-open-models-eci-gap"
+  },
+  {
+    "date": "2026-12-27",
+    "title": "患者一反驳，聊天机器人就可能把安全建议说软",
+    "url": "https://the-decoder.com/dont-push-chatgpt-and-other-chatbots-too-hard-on-medical-advice-study-warns/"
+  },
+  {
+    "date": "2026-12-27",
+    "title": "腾讯称Hy4.1 Flash办公能力接近DeepSeek，成本更低",
+    "url": "https://the-decoder.com/tencent-claims-hy4-1-flash-nearly-matches-deepseek-on-office-work-for-far-less/"
+  },
+  {
+    "date": "2026-12-27",
+    "title": "AI论文假引用超十万条，同行评审也漏掉近一半",
+    "url": "https://the-decoder.com/ai-generated-more-than-100000-fake-citations-in-scientific-papers-last-year-and-peer-review-missed-nearly-half/"
+  },
+  {
+    "date": "2026-12-27",
+    "title": "阿里HappyShrimp 2.0能模仿歌手音色，还能生成长歌",
+    "url": "https://the-decoder.com/alibaba-says-its-new-ai-music-model-happyshrimp-2-0-can-copy-a-singers-voice-accent-and-all/"
+  },
+  {
+    "date": "2026-12-27",
+    "title": "PixRenderer想让游戏画面边生成边变得更像实拍",
+    "url": "https://huggingface.co/papers/2612.41443"
+  },
+  {
+    "date": "2026-12-27",
+    "title": "t3os想给Agent搭一套操作系统，项目还在早期",
+    "url": "https://github.com/pingdotgg/t3os"
+  },
+  {
+    "date": "2026-12-27",
+    "title": "美国法案拟要求下载部分AI模型先验身份",
+    "url": "https://www.biometricupdate.com/202612/us-bill-would-require-identity-checks-to-download-certain-ai-models"
+  },
+  {
+    "date": "2026-12-27",
+    "title": "magic-scraper",
+    "url": "https://github.com/Abomination81/magic-scraper"
   }
 ]
