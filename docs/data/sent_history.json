@@ -368,5 +368,50 @@
     "date": "2026-12-27",
     "title": "magic-scraper",
     "url": "https://github.com/Abomination81/magic-scraper"
+  },
+  {
+    "date": "2026-12-28",
+    "title": "Google给Gemini装上防破密护栏",
+    "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/"
+  },
+  {
+    "date": "2026-12-28",
+    "title": "Intel谈D270：软件先跟上模型变化",
+    "url": "https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/gpu-d270-frontier-ai-models.html"
+  },
+  {
+    "date": "2026-12-28",
+    "title": "WorldFlow把大规模文生视频搬进表示空间",
+    "url": "https://tianxingwu.github.io/pages/WorldFlow/"
+  },
+  {
+    "date": "2026-12-28",
+    "title": "论文把AGI想成一家公司，而不是一个人",
+    "url": "https://huggingface.co/papers/2612.31967"
+  },
+  {
+    "date": "2026-12-28",
+    "title": "ai-pentest把网页安全检查塞进工具箱",
+    "url": "https://github.com/khang99kl/ai-pentest"
+  },
+  {
+    "date": "2026-12-28",
+    "title": "Multivac-RSI尝试让系统自己持续改进",
+    "url": "https://huggingface.co/papers/2612.39353"
+  },
+  {
+    "date": "2026-12-28",
+    "title": "腾讯Hy World 3让文字变成可编辑世界",
+    "url": "https://the-decoder.com/tencents-hy-world-3-turns-text-or-images-into-editable-3d-worlds/"
+  },
+  {
+    "date": "2026-12-28",
+    "title": "日本年度热词：被AI抢饭叫gyurareru",
+    "url": "https://www.nippon.com/en/articles/-/58275"
+  },
+  {
+    "date": "2026-12-28",
+    "title": "OpenFactory",
+    "url": "https://github.com/AgentlyLabs/OpenFactory"
   }
 ]
