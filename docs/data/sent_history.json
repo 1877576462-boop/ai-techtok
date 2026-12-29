@@ -413,5 +413,50 @@
     "date": "2026-12-28",
     "title": "OpenFactory",
     "url": "https://github.com/AgentlyLabs/OpenFactory"
+  },
+  {
+    "date": "2026-12-29",
+    "title": "Mistral披露安全事件，催用户更换凭证",
+    "url": "https://www.bleepingcomputer.com/news/security/mistral-ai-urges-vibe-sandbox-users-to-rotate-creds-after-breach/"
+  },
+  {
+    "date": "2026-12-29",
+    "title": "每个词只存2KB，大模型长记忆有望瘦身",
+    "url": "https://huggingface.co/papers/2612.40502"
+  },
+  {
+    "date": "2026-12-29",
+    "title": "AI替你操作电脑，做错了还能往回倒",
+    "url": "https://github.com/sherwinvishesh/bungee"
+  },
+  {
+    "date": "2026-12-29",
+    "title": "FastAPI正式支持MCP，老接口也能接AI",
+    "url": "https://fastapi.tiangolo.com/tutorial/mcp/"
+  },
+  {
+    "date": "2026-12-29",
+    "title": "一个模型边看直播，边画立体地图答问题",
+    "url": "https://huggingface.co/papers/2612.41456"
+  },
+  {
+    "date": "2026-12-29",
+    "title": "机器人两条技术路线对打，世界模型多数胜出",
+    "url": "https://huggingface.co/papers/2612.41454"
+  },
+  {
+    "date": "2026-12-29",
+    "title": "同一个大模型换块芯片，答案怎么变了",
+    "url": "https://huggingface.co/papers/2612.41334"
+  },
+  {
+    "date": "2026-12-29",
+    "title": "丢进一个网址，AI帮你剪出7秒宣传片",
+    "url": "https://github.com/atharvamhaske/viral-hook-launch"
+  },
+  {
+    "date": "2026-12-29",
+    "title": "cinematic-scroll",
+    "url": "https://github.com/Motionsites-AI/cinematic-scroll"
   }
 ]
