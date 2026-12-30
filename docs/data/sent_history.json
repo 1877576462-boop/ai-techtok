@@ -458,5 +458,45 @@
     "date": "2026-12-29",
     "title": "cinematic-scroll",
     "url": "https://github.com/Motionsites-AI/cinematic-scroll"
+  },
+  {
+    "date": "2026-12-30",
+    "title": "2.6GB 的 Marlin-4B，主打小身材高速推理",
+    "url": "https://github.com/simeronAI/marlin"
+  },
+  {
+    "date": "2026-12-30",
+    "title": "LLaDA3.0-Live想让AI边听边说还能接活",
+    "url": "https://huggingface.co/papers/2612.44721"
+  },
+  {
+    "date": "2026-12-30",
+    "title": "GFlow4AI让智能体接上你的 Google Flow",
+    "url": "https://github.com/andrew-babo/gflow4ai"
+  },
+  {
+    "date": "2026-12-30",
+    "title": "多机器人论文让队友先对齐目标再各干各的",
+    "url": "https://huggingface.co/papers/2612.45387"
+  },
+  {
+    "date": "2026-12-30",
+    "title": "254KB 的 Kanti TTS，把语音合成做得很轻",
+    "url": "https://kantiai.com/"
+  },
+  {
+    "date": "2026-12-30",
+    "title": "Basil 1B展示小模型从零学推理的一条路",
+    "url": "https://huggingface.co/papers/2612.37545"
+  },
+  {
+    "date": "2026-12-30",
+    "title": "电脑智能体练起快反，专门应对界面一直在变",
+    "url": "https://huggingface.co/papers/2612.41976"
+  },
+  {
+    "date": "2026-12-30",
+    "title": "Claude被曝有静默扫描设备功能，Anthropic随后移除",
+    "url": "https://www.theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner"
   }
 ]
