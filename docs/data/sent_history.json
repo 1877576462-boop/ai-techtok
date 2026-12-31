@@ -498,5 +498,50 @@
     "date": "2026-12-30",
     "title": "Claude被曝有静默扫描设备功能，Anthropic随后移除",
     "url": "https://www.theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner"
+  },
+  {
+    "date": "2026-12-31",
+    "title": "马斯克旗下SpaceX被曝用对手AI训练Grok",
+    "url": "https://www.nytimes.com/2026/12/30/technology/ai-elon-musk-spacex-anthropic-openai.html"
+  },
+  {
+    "date": "2026-12-31",
+    "title": "让AI直接改模型大脑，涨分竟主要靠修Bug",
+    "url": "https://huggingface.co/papers/2612.44245"
+  },
+  {
+    "date": "2026-12-31",
+    "title": "AI边想剧情边生成画面，声音也要实时跟上",
+    "url": "https://huggingface.co/papers/2612.45408"
+  },
+  {
+    "date": "2026-12-31",
+    "title": "AI能直接操作真手机，苹果安卓都支持",
+    "url": "https://github.com/lusor-ai/phone-cli"
+  },
+  {
+    "date": "2026-12-31",
+    "title": "AI视频实时换主角，从几秒挑战分钟级",
+    "url": "https://huggingface.co/papers/2612.41409"
+  },
+  {
+    "date": "2026-12-31",
+    "title": "机器人抓一次瓶子，AI能变出多套训练场景",
+    "url": "https://huggingface.co/papers/2612.43752"
+  },
+  {
+    "date": "2026-12-31",
+    "title": "像素游戏也能打立体灯光，天气还能实时变",
+    "url": "https://github.com/DeadInternetStudios/wet-pixels"
+  },
+  {
+    "date": "2026-12-31",
+    "title": "AI训练里，真正参与打分的内容可能不到两成",
+    "url": "https://huggingface.co/papers/2612.46746"
+  },
+  {
+    "date": "2026-12-31",
+    "title": "bleed",
+    "url": "https://github.com/anomalyco/bleed"
   }
 ]
