@@ -543,5 +543,50 @@
     "date": "2026-12-31",
     "title": "bleed",
     "url": "https://github.com/anomalyco/bleed"
+  },
+  {
+    "date": "2027-01-01",
+    "title": "ChatGPT被曝关掉训练仍会上传本地代码",
+    "url": "https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass"
+  },
+  {
+    "date": "2027-01-01",
+    "title": "River开放2.66万亿参数大模型权重",
+    "url": "https://river.ai/river-1-base"
+  },
+  {
+    "date": "2027-01-01",
+    "title": "GPT-6直接指挥机器人，测试成功率超九成",
+    "url": "https://huggingface.co/papers/2612.47164"
+  },
+  {
+    "date": "2027-01-01",
+    "title": "Claude桌面版隐私争议升级到集体诉讼",
+    "url": "https://www.hallattorneys.com/dockets/anthropic"
+  },
+  {
+    "date": "2027-01-01",
+    "title": "AI点个鼠标，终于不用每次都想半天了",
+    "url": "https://huggingface.co/papers/2612.48821"
+  },
+  {
+    "date": "2027-01-01",
+    "title": "研究团队攒出2.7万小时边看边聊数据",
+    "url": "https://huggingface.co/papers/2612.46430"
+  },
+  {
+    "date": "2027-01-01",
+    "title": "老显卡跑大模型，Tundra专攻安培架构",
+    "url": "https://github.com/alesha-pro/Tundra"
+  },
+  {
+    "date": "2027-01-01",
+    "title": "做小游戏还能一键发往17个平台",
+    "url": "https://github.com/paipiange2/easygame"
+  },
+  {
+    "date": "2027-01-01",
+    "title": "picgrep",
+    "url": "https://github.com/sunmodza/picgrep"
   }
 ]
