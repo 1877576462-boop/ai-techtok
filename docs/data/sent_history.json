@@ -588,5 +588,45 @@
     "date": "2027-01-01",
     "title": "picgrep",
     "url": "https://github.com/sunmodza/picgrep"
+  },
+  {
+    "date": "2027-01-02",
+    "title": "Grok 5开启测试，追近两大顶级对手",
+    "url": "https://the-decoder.com/spacexsi-launches-grok-5-in-beta-narrowing-the-gap-with-openai-and-anthropic/"
+  },
+  {
+    "date": "2027-01-02",
+    "title": "小模型只靠看屏幕，就能操作三大电脑系统",
+    "url": "https://huggingface.co/papers/2612.48633"
+  },
+  {
+    "date": "2027-01-02",
+    "title": "机器人开始靠做梦练习没见过的任务",
+    "url": "https://huggingface.co/papers/2612.51192"
+  },
+  {
+    "date": "2027-01-02",
+    "title": "仅约2MB的开源助手，动嘴就能控制Mac",
+    "url": "https://github.com/KinGao294/voicedive"
+  },
+  {
+    "date": "2027-01-02",
+    "title": "AI拍长视频，研究让它适当忘掉前几帧",
+    "url": "https://huggingface.co/papers/2612.49296"
+  },
+  {
+    "date": "2027-01-02",
+    "title": "不给源码只让试玩，AI能从零写出同款吗",
+    "url": "https://huggingface.co/papers/2612.44359"
+  },
+  {
+    "date": "2027-01-02",
+    "title": "机器人犯一次错，研究人员让它补两堂课",
+    "url": "https://huggingface.co/papers/2612.51119"
+  },
+  {
+    "date": "2027-01-02",
+    "title": "不用AI，只靠18KiB代码就能检测人声",
+    "url": "https://arxiv.org/abs/2612.49265"
   }
 ]
